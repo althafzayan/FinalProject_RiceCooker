@@ -1,0 +1,114 @@
+#include <stdio.h>
+
+typedef enum { Rice, Porridge, Steam } Menu;
+typedef enum { Off, Cook, Warm, Finish, Safety } State;
+
+typedef struct {
+    State state;
+    Menu menu;
+    int cups;
+    int water;
+    int pot;
+} Cooker;
+
+typedef struct {
+    Menu menu;
+    int cups;
+    int ok;
+} Log;
+
+int check_condition(const Cooker *c);
+void turn_off(Cooker *c);
+void set_menu(Cooker *c, Menu menu);
+void set_measure(Cooker *c, int cups, int water, int pot);
+int cook_time(const Cooker *c);
+void press_cook(Cooker *c);
+void press_warm(Cooker *c);
+void print_status(const Cooker *c);
+const char *menu_name(Menu menu);
+const char *state_name(State state);
+
+int main(void)
+{
+    Cooker cooker = {Off, Rice, 0, 0, 0};
+    int choice, cups, water, pot;
+
+    printf("Welcome to the Rice Cooker Simulation!\n");
+
+    do {
+        printf("\n========== RICE COOKER MENU ==========\n");
+        printf("1. Select White Rice\n");
+        printf("2. Select Porridge\n");
+        printf("3. Select Steam\n");
+        printf("4. Set cups, water match, and pot status\n");
+        printf("5. Press Cook\n");
+        printf("6. Complete cooking cycle (simulation)\n");
+        printf("7. Press Warm\n");
+        printf("8. Reset / clear safety fault\n");
+        printf("9. Turn Off\n");
+        printf("10. Show Status\n");
+        printf("0. Exit\n");
+        printf("Choose an option: ");
+
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid input.\n");
+            return 1;
+        }
+
+        switch (choice) {
+            case 1: set_menu(&cooker, Rice); break;
+            case 2: set_menu(&cooker, Porridge); break;
+            case 3: set_menu(&cooker, Steam); break;
+            case 4:
+                printf("Enter number of cups: ");
+                if (scanf("%d", &cups) != 1) return 1;
+                printf("Does the water match? (1 = yes, 0 = no): ");
+                if (scanf("%d", &water) != 1) return 1;
+                printf("Is the inner pot inserted? (1 = yes, 0 = no): ");
+                if (scanf("%d", &pot) != 1) return 1;
+                set_measure(&cooker, cups, water, pot);
+                printf(cooker.state == Safety
+                       ? "Safety mode: fix the pot or measurement problem.\n"
+                       : "Measurements updated successfully.\n");
+                break;
+            case 5:
+                press_cook(&cooker);
+                break;
+            case 6:
+                if (cooker.state == Cook) {
+                    cooker.state = Finish;
+                    printf("Cooking cycle completed. Display: Finished.\n");
+                    press_warm(&cooker);
+                } else {
+                    printf("There is no active cooking cycle to complete.\n");
+                }
+                break;
+            case 7:
+                press_warm(&cooker);
+                break;
+            case 8:
+                if (check_condition(&cooker)) {
+                    turn_off(&cooker);
+                    printf("Safety fault cleared. Cooker is Off.\n");
+                } else {
+                    cooker.state = Safety;
+                    printf("Cannot reset: insert the pot and correct measurements first.\n");
+                }
+                break;
+            case 9:
+                turn_off(&cooker);
+                printf("Cooker turned Off.\n");
+                break;
+            case 10:
+                print_status(&cooker);
+                break;
+            case 0:
+                printf("Exiting Rice Cooker Simulation. Goodbye!\n");
+                break;
+            default:
+                printf("Invalid option. Please try again.\n");
+        }
+    } while (choice != 0);
+
+    return 0;
+}
