@@ -1,3 +1,4 @@
+/* Althaf Zayan Rosadi */
 #include <stdio.h>
 
 typedef enum { Rice, Porridge, Steam } Menu;
@@ -111,4 +112,17 @@ int main(void)
     } while (choice != 0);
 
     return 0;
+}
+
+/* Althaf: safety-condition checking and turning the cooker off. */
+int check_condition(const Cooker *c)
+{
+    return c != 0 && c->cups > 0 && c->pot == 1 && c->water == 1;
+}
+
+void turn_off(Cooker *c)
+{
+    if (c != 0) {
+        c->state = Off;
+    }
 }
