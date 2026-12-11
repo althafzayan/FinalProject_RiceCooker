@@ -1,4 +1,20 @@
-/* Althaf Zayan Rosadi */
+/*
+Rice Cooker Simulation
+
+Member Responsibilities:
+1. Althaf Zayan Rosadi:2606778026
+   check_condition(), turn_off()
+
+2. Avram Elidad Wynardo Noenoehitoe:2606778285
+   set_measure(), cook_time()
+
+3. Rayyan Pradipa Hazali:2606897904
+   set_menu(), print_status()
+
+4. Xu Cheng Han:2606896302
+   press_cook(), press_warm()
+*/
+
 #include <stdio.h>
 
 typedef enum { Rice, Porridge, Steam } Menu;
@@ -125,4 +141,145 @@ void turn_off(Cooker *c)
     if (c != 0) {
         c->state = Off;
     }
+}
+
+/* Avram: measurement validation and cooking-time calculation. */
+void set_measure(Cooker *c, int cups, int water, int pot)
+{
+    if (c == NULL) return;
+
+    if (c->state == Cook || c->state == Warm) {
+        printf("Cannot change measurements while cooking or warming.\n");
+        return;
+    }
+
+    c->cups = cups;
+    c->water = (water == 1) ? 1 : 0;
+    c->pot = (pot == 1) ? 1 : 0;
+
+    if (c->cups <= 0 || c->water == 0 || c->pot == 0) {
+        c->state = Safety;
+    }
+    else if (c->state == Safety) {
+        c->state = Off;
+    }
+}
+
+int cook_time(const Cooker *c)
+{
+    if (c == NULL || c->cups <= 0) return 0;
+
+    switch (c->menu) {
+        case Rice:     return 10 * c->cups;
+        case Porridge: return 15 * c->cups;
+        case Steam:    return 8 * c->cups;
+        default:       return 0;
+    }
+}
+
+/* Rayyan: menu selection, names, and status display. */
+const char *menu_name(Menu menu)
+{
+    switch (menu) {
+        case Rice: return "White Rice";
+        case Porridge: return "Porridge";
+        case Steam: return "Steam";
+        default: return "Unknown";
+    }
+}
+
+const char *state_name(State state)
+{
+    switch (state) {
+        case Off: return "Off";
+        case Cook: return "Cooking";
+        case Warm: return "Keeping Warm";
+        case Finish: return "Finished";
+        case Safety: return "Safety";
+        default: return "Unknown";
+    }
+}
+
+void set_menu(Cooker *c, Menu menu)
+{
+    if (c == 0) return;
+
+    if (c->state != Off) {
+        printf("Menu can only be changed while the cooker is Off.\n");
+        return;
+    }
+
+    c->menu = menu;
+    printf("Selected menu: %s\n", menu_name(menu));
+}
+
+void print_status(const Cooker *c)
+{
+    if (c == 0) return;
+
+    printf("\n========== RICE COOKER STATUS ==========\n");
+    printf("State: %s\n", state_name(c->state));
+    printf("Menu: %s\n", menu_name(c->menu));
+    printf("Rice cups: %d\n", c->cups);
+    printf("Water measurement: %s\n", c->water ? "Match" : "Mismatch");
+    printf("Inner pot: %s\n", c->pot ? "Inserted" : "Missing");
+
+    if (c->state == Safety) {
+        printf("Display: %s\n", c->pot == 0 ? "No Pot" : "Water Mismatch / Invalid Measurement");
+        printf("Heater: OFF (safety protection)\n");
+    } else if (c->state == Cook) {
+        printf("Display: Cooking %s\n", menu_name(c->menu));
+    } else {
+        printf("Display: %s\n", state_name(c->state));
+    }
+    printf("========================================\n");
+}
+
+
+/* Xu Cheng Han: cooking and warming control. */
+
+void press_cook(Cooker *c)
+{
+    if (c == NULL) return;
+
+    if (c->state != Off) {
+        printf("Cooker must be Off before starting.\n");
+        return;
+    }
+
+    if (!check_condition(c)) {
+        c->state = Safety;
+        printf("Cannot start cooking. Check the pot and water measurement.\n");
+        return;
+    }
+
+    c->state = Cook;
+
+    printf("Cooking %s started.\n", menu_name(c->menu));
+    printf("Estimated cooking time: %d minutes.\n", cook_time(c));
+}
+
+void press_warm(Cooker *c)
+{
+    if (c == NULL) return;
+
+    if (c->state == Warm) {
+        printf("Cooker is already keeping warm.\n");
+        return;
+    }
+
+    if (c->state != Off && c->state != Finish) {
+        printf("Cannot enter warm mode in the current state.\n");
+        return;
+    }
+
+    if (!check_condition(c)) {
+        c->state = Safety;
+        printf("Cannot keep warm. Check the pot and water measurement.\n");
+        return;
+    }
+
+    c->state = Warm;
+
+    printf("Keeping Warm mode activated.\n");
 }
